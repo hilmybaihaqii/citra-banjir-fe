@@ -14,7 +14,7 @@ import {
   Droplets,
   Home,
   PieChart,
-  AlertTriangle,
+  BrainCircuit,
   Phone,
   MessageSquare,
 } from "lucide-react";
@@ -49,7 +49,7 @@ const NAV_LINKS: NavLinkItem[] = [
       { href: "/infografis/peta-informasi", label: "Peta Informasi Banjir" },
     ],
   },
-  { href: "/lapor", label: "Lapor", icon: AlertTriangle },
+  { href: "/lapor", label: "Demo-AI", icon: BrainCircuit },
   { href: "/kontak", label: "Kontak", icon: Phone },
   { href: "/saran", label: "Masukan & Saran", icon: MessageSquare },
 ];
@@ -305,10 +305,10 @@ export const Navbar = () => {
               <Link href="/" className="flex items-center gap-3 group">
                 <div className="flex items-center gap-2">
                   <div className="w-40 h-40 md:w-50 md:h-40 relative flex items-center justify-center overflow-hidden transition-transform duration-300 group-hover:scale-105">
-                    <Image 
-                      src="/images/logo-citra-banjir.png" 
-                      alt="Logo" 
-                      fill 
+                    <Image
+                      src="/images/logo-citra-banjir.png"
+                      alt="Logo"
+                      fill
                       loading="eager" // Tambahkan ini agar langsung dimuat di awal halaman
                       sizes="(max-width: 768px) 100vw, 33vw" // Tambahkan ini agar performa layout mantap
                     />
@@ -386,7 +386,7 @@ export const Navbar = () => {
                     key={idx}
                     item={item}
                     pathname={pathname}
-                    onClick={() => setIsOpen(false)} 
+                    onClick={() => setIsOpen(false)}
                   />
                 ))}
 
