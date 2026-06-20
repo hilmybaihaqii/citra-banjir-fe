@@ -71,7 +71,7 @@ export default function AdminMainDashboard() {
     if (savedUser) {
       try {
         setUserData(JSON.parse(savedUser));
-      } catch (error) {
+      } catch {
         console.error("Gagal parse user_session");
       }
     }

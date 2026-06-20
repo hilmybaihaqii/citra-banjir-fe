@@ -4,10 +4,9 @@ import React, { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   MapPinned,
-  Inbox,
   History,
-  Users, 
-  Settings, 
+  Users,
+  Settings,
   LogOut,
   ChevronRight,
   Menu,
@@ -25,16 +24,21 @@ const outfit = Outfit({
   variable: "--font-outfit",
 });
 
-// FUNGSI UNTUK DECODE JWT TANPA LIBRARY EXTERNAL
 const parseJwt = (token: string) => {
   try {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-    }).join(''));
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const jsonPayload = decodeURIComponent(
+      window
+        .atob(base64)
+        .split("")
+        .map(function (c) {
+          return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+        })
+        .join(""),
+    );
     return JSON.parse(jsonPayload);
-  } catch (e) {
+  } catch {
     return null;
   }
 };
@@ -45,7 +49,7 @@ export default function BPBDLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  
+
   const [userData, setUserData] = useState<{
     username?: string;
     email?: string;
@@ -68,28 +72,24 @@ export default function BPBDLayout({
     const checkSession = () => {
       const savedUserStr = Cookies.get("user_session");
       const token = Cookies.get("auth_token");
-      
+
       if (!savedUserStr || !token) {
         handleLogout();
         return;
       }
-      
+
       try {
         setUserData(JSON.parse(savedUserStr));
-
-        // Decode Token JWT untuk mengecek waktu expired
         const decodedToken = parseJwt(token);
-        
+
         if (decodedToken && decodedToken.exp) {
-          const currentTime = Math.floor(Date.now() / 1000); // Waktu sekarang dalam detik
-          const timeLeft = decodedToken.exp - currentTime; // Sisa waktu dalam detik
+          const currentTime = Math.floor(Date.now() / 1000);
+          const timeLeft = decodedToken.exp - currentTime;
 
           if (timeLeft <= 0) {
-            // Jika token SUDAH kedaluwarsa saat load halaman
             handleLogout();
             return;
           } else {
-            // Jika token MASIH BERLAKU, pasang timer auto-logout
             logoutTimer = setTimeout(() => {
               alert("Sesi Anda telah habis. Silakan login kembali.");
               handleLogout();
@@ -104,8 +104,6 @@ export default function BPBDLayout({
     };
 
     checkSession();
-
-    // Membersihkan timer jika komponen di-unmount agar tidak ada memory leak
     return () => {
       if (logoutTimer) clearTimeout(logoutTimer);
     };
@@ -124,7 +122,7 @@ export default function BPBDLayout({
     "w-full flex items-center justify-between p-3.5 bg-amber-400 text-blue-950 rounded-lg font-bold text-xs uppercase tracking-widest transition-all shadow-md shadow-amber-400/20";
   const inactiveClass =
     "w-full flex items-center justify-between p-3.5 text-slate-300 hover:text-white hover:bg-white/10 rounded-lg text-xs uppercase tracking-widest transition-all";
-  
+
   if (!isLoaded) return null;
 
   return (
@@ -186,26 +184,7 @@ export default function BPBDLayout({
             </button>
           </Link>
 
-          <Link
-            href="/dashboard/bpbd-jabar/laporan"
-            className="block"
-            onClick={() => setIsSidebarOpen(false)}
-          >
-            <button
-              className={
-                isActive("/dashboard/bpbd-jabar/laporan")
-                  ? activeClass
-                  : inactiveClass
-              }
-            >
-              <div className="flex items-center gap-3">
-                <Inbox size={18} /> Laporan Masuk
-              </div>
-              {isActive("/dashboard/bpbd-jabar/laporan") && (
-                <ChevronRight size={14} />
-              )}
-            </button>
-          </Link>
+          {/* MENU LAPORAN TELAH DIHAPUS DARI SINI */}
 
           <Link
             href="/dashboard/bpbd-jabar/update-wilayah"
@@ -320,9 +299,11 @@ export default function BPBDLayout({
           </button>
           <div className="flex items-center gap-3 lg:gap-5">
             <div className="hidden sm:block text-right">
-              {/* Fallback Name */}
               <p className="text-sm font-black uppercase text-blue-950">
-                {userData?.name || userData?.email || userData?.username || "Petugas BPBD"}
+                {userData?.name ||
+                  userData?.email ||
+                  userData?.username ||
+                  "Petugas BPBD"}
               </p>
               <p className="text-[9px] font-bold uppercase text-amber-600 tracking-widest">
                 PUSDALOPS PROV. JABAR
@@ -346,8 +327,8 @@ export default function BPBDLayout({
 
       <LogoutModal
         isOpen={isLogoutModalOpen}
-        onClose={() => setIsLogoutModalOpen(false)}
         onConfirm={handleLogout}
+        onClose={() => setIsLogoutModalOpen(false)}
       />
     </div>
   );
