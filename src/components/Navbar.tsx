@@ -49,7 +49,7 @@ const NAV_LINKS: NavLinkItem[] = [
       { href: "/infografis/peta-informasi", label: "Peta Informasi Banjir" },
     ],
   },
-  { href: "/lapor", label: "Demo-AI", icon: BrainCircuit },
+  { href: "/demo-ai", label: "Demo-AI", icon: BrainCircuit },
   { href: "/kontak", label: "Kontak", icon: Phone },
   { href: "/saran", label: "Masukan & Saran", icon: MessageSquare },
 ];
