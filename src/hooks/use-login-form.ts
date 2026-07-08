@@ -1,17 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { Agency } from "@/types";
+import Cookies from "js-cookie";
 
 export const useLoginForm = (isOpen: boolean, onClose: () => void) => {
-  const router = useRouter();
-  const [step, setStep] = useState<"agency" | "form">("agency");
-  const [selectedAgency, setSelectedAgency] = useState<Agency | null>(null);
-  
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -19,22 +13,15 @@ export const useLoginForm = (isOpen: boolean, onClose: () => void) => {
   useEffect(() => {
     if (!isOpen) {
       const timer = setTimeout(() => {
-        setStep("agency");
-        setSelectedAgency(null);
-        setUsername("");
+        setEmail("");
         setPassword("");
         setError("");
         setIsLoading(false);
+        setShowPassword(false);
       }, 300);
       return () => clearTimeout(timer);
     }
   }, [isOpen]);
-
-  const selectAgency = (agency: Agency) => {
-    setSelectedAgency(agency);
-    setStep("form");
-    setError("");
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,55 +29,93 @@ export const useLoginForm = (isOpen: boolean, onClose: () => void) => {
     setIsLoading(true);
 
     try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-      const res = await fetch("/api/auth/login", {
+      const res = await fetch(`${baseUrl}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          username,
-          password,
-          agency_id: selectedAgency?.id
+          email: email,
+          password: password,
         }),
       });
 
-      const data = await res.json();
+      const responseData = await res.json();
 
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || "Login gagal.");
+      if (!res.ok || !responseData.success) {
+        throw new Error(
+          responseData.message ||
+            "Email atau password yang Anda masukkan salah.",
+        );
       }
 
-      localStorage.setItem("user_session", JSON.stringify(data.user));
-      localStorage.setItem("auth_token", data.token);
+      const userData = responseData.data;
+      const token = responseData.token;
 
+      let expiresAt: Date | number = 1;
+      try {
+        const tokenParts = token.split(".");
+        if (tokenParts.length === 3) {
+          const payload = JSON.parse(atob(tokenParts[1]));
+          if (payload.exp) {
+            expiresAt = new Date(payload.exp * 1000);
+          }
+        }
+      } catch (decodeErr) {
+        console.error("Gagal membaca waktu expired token:", decodeErr);
+      }
+
+      Cookies.set("user_session", JSON.stringify(userData), {
+        expires: expiresAt,
+        path: "/",
+      });
+      Cookies.set("auth_token", token, { expires: expiresAt, path: "/" });
+      const userAgency = userData.agency || "";
+      let targetPath = "/dashboard/admin";
+
+      switch (userAgency) {
+        case "BBWS":
+          targetPath = "/dashboard/bbws";
+          break;
+        case "BPBD_JABAR":
+          targetPath = "/dashboard/bpbd-jabar";
+          break;
+        case "BPBD_KAB":
+          targetPath = "/dashboard/bpbd-kab";
+          break;
+        case "BMKG":
+          targetPath = "/dashboard/bmkg";
+          break;
+        case "CITRA_BANJIR":
+          targetPath = "/dashboard/admin";
+          break;
+        default:
+          targetPath = "/dashboard/admin";
+      }
+
+      console.log("Login Success! Redirect to:", targetPath);
       onClose();
-      if (selectedAgency) {
-        router.push(selectedAgency.path);
-      }
-
-    } catch (err: any) {
-      setError(err.message || "Terjadi kesalahan sistem.");
-    } finally {
+      window.location.href = targetPath;
+    } catch (err: unknown) {
+      console.error(err);
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : "Terjadi kesalahan sistem. Coba lagi nanti.";
+      setError(errorMessage);
       setIsLoading(false);
     }
   };
 
-  const goBack = () => {
-    setStep("agency");
-    setError("");
-    setUsername("");
-    setPassword("");
-  };
-
   return {
-    step,
-    selectedAgency,
-    username, setUsername,
-    password, setPassword,
+    email,
+    setEmail,
+    password,
+    setPassword,
     isLoading,
     error,
-    showPassword, setShowPassword,
-    selectAgency,
+    showPassword,
+    setShowPassword,
     handleSubmit,
-    goBack,
   };
 };
